@@ -169,8 +169,8 @@ def render_dashboard():
         st.markdown("**Tim Pengembang**")
         st.markdown("""
         1. **Mohammad Harsa Avava** (`101032430004`)
-        2. Anggota Kelompok 2
-        3. Anggota Kelompok 3
+        2. Azmi Lazimatun Ni'mah (`101032400158`)
+        3. Rika Devi Saputri (`101032400212`)
         """)
         st.divider()
         st.link_button("🔗 Repositori GitHub", "https://github.com/Harsa354/milk-quality-knn", use_container_width=True)
