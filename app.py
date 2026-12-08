@@ -156,7 +156,7 @@ def render_dashboard():
     # Sidebar Profil Proyek
     with st.sidebar:
         st.markdown("### 🥛 MilkGrade")
-        st.caption("Tugas Besar Kecerdasan Buatan\nUniversitas Telkom • 2026")
+        st.caption("Tugas Besar Kecerdasan Buatan\n")
         st.divider()
         st.markdown("**Spesifikasi Model**")
         st.markdown("""
