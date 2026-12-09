@@ -119,8 +119,7 @@ st.markdown("""
 @st.cache_resource
 def load_and_train_model():
     # Mengambil dataset riil dari Hugging Face (food-ai-nexus/raw-milk-quality-nys-farms)
-    url = "https://huggingface.co/datasets/food-ai-nexus/raw-milk-quality-nys-farms/resolve/main/Final_Data_All_Farm.csv"
-    raw_df = pd.read_csv(url)
+   raw_df = pd.read_csv("data/Final_Data_All_Farm.csv")
 
     # Memilih 5 parameter utama & menghapus missing values / duplikat
     cols = ["lactose", "protein", "bf", "solids", "scc"]
