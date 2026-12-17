@@ -130,7 +130,7 @@ def render_dashboard():
         st.session_state.preset = {"lactose": 4.82, "protein": 3.18, "bf": 3.90, "solids": 12.85, "scc": 110000}
 
     with st.sidebar:
-        st.markdown("### 🥛 MilkGrade")
+        st.markdown("### 🥛 MilkCheck")
         st.caption("Tugas Besar Kecerdasan Buatan")
         st.divider()
 
@@ -172,7 +172,7 @@ def render_dashboard():
     st.markdown(f"""
     <div class="hero-box">
         <div class="hero-badge">RAW MILK OXIDATION DETECTION • KNN (k={selected_k} • {selected_metric})</div>
-        <div class="hero-title">MilkGrade — Klasifikasi Kondisi Oksidasi Susu Mentah</div>
+        <div class="hero-title">MilkCheck — Klasifikasi Kondisi Oksidasi Susu Mentah</div>
         <p class="hero-subtitle">Sistem prediksi kondisi oksidasi susu mentah (Oxidized vs Not Oxidized) menggunakan 5 parameter komponen kimia & sel somatik.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -301,5 +301,5 @@ def render_dashboard():
             fig_pie.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10))
             st.plotly_chart(fig_pie, use_container_width=True)
 
-pg = st.navigation([st.Page(render_dashboard, title="MilkGrade", icon="🥛")])
+pg = st.navigation([st.Page(render_dashboard, title="MilkCheck", icon="🥛")])
 pg.run()
