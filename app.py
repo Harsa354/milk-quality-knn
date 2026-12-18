@@ -260,7 +260,7 @@ def render_dashboard():
                     text=prob_df["Probabilitas (%)"].apply(lambda v: f"{v:.1f}%")
                 )
                 fig_prob.update_layout(height=180, showlegend=False, margin=dict(l=10, r=10, t=10, b=10), xaxis_title=None, yaxis_title=None)
-                st.plotly_chart(fig_prob, use_container_width=True)
+                st.plotly_chart(fig_prob, use_container_width=True, config={"displayModeBar": False})
 
         # Visualisasi Sebaran Tetangga Terdekat (KNN Scatter Plot)
         st.divider()
@@ -292,8 +292,19 @@ def render_dashboard():
             marker=dict(size=16, color="#2563eb", symbol="star", line=dict(width=2, color="white")),
             name="Sampel Uji Kamu"
         )
-        fig_knn.update_layout(height=420, margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(fig_knn, use_container_width=True)
+        fig_knn.update_layout(
+            height=450,
+            margin=dict(l=10, r=10, t=10, b=10),
+            legend=dict(
+                orientation="h",
+                yanchor="top",
+                y=-0.22,
+                xanchor="center",
+                x=0.5,
+                title=None
+            )
+        )
+        st.plotly_chart(fig_knn, use_container_width=True, config={"displayModeBar": False})
 
     with tab_eval:
         col_cm, col_rep = st.columns([1, 1.15], gap="large")
@@ -308,7 +319,7 @@ def render_dashboard():
                 labels=dict(x="Prediksi Model", y="Label Aktual", color="Jumlah")
             )
             fig_cm.update_layout(height=350, margin=dict(l=10, r=10, t=20, b=10))
-            st.plotly_chart(fig_cm, use_container_width=True)
+            st.plotly_chart(fig_cm, use_container_width=True, config={"displayModeBar": False})
 
         with col_rep:
             st.markdown("#### Classification Report")
@@ -332,7 +343,7 @@ def render_dashboard():
                 color_discrete_map={"Not Oxidized": "#10b981", "Oxidized": "#ef4444"}
             )
             fig_pie.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10))
-            st.plotly_chart(fig_pie, use_container_width=True)
+            st.plotly_chart(fig_pie, use_container_width=True, config={"displayModeBar": False})
 
 pg = st.navigation([st.Page(render_dashboard, title="MilkCheck", icon="🥛")])
 pg.run()
