@@ -93,7 +93,7 @@ def prepare_data():
     best_k, best_cv = 5, 0.0
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     for k in [3, 5, 7, 9, 11]:
-        knn_temp = KNeighborsClassifier(n_neighbors=k, metric="manhattan")
+        knn_temp = KNeighborsClassifier(n_neighbors=k, metric="euclidean")
         score = cross_val_score(knn_temp, X_train_scaled, y_train, cv=cv, scoring="accuracy").mean()
         if score > best_cv:
             best_cv = score
@@ -103,8 +103,8 @@ def prepare_data():
 
 def train_custom_knn(X_train_scaled, X_test_scaled, y_train, y_test, k_val, metric_name):
     metric_map = {
-        "Manhattan (L1)": "manhattan",
         "Euclidean (L2)": "euclidean",
+        "Manhattan (L1)": "manhattan",
         "Minkowski (p=3)": "minkowski"
     }
     metric_param = metric_map[metric_name]
@@ -125,7 +125,7 @@ def render_dashboard():
     if "selected_k" not in st.session_state:
         st.session_state.selected_k = optimal_k
     if "selected_metric" not in st.session_state:
-        st.session_state.selected_metric = "Manhattan (L1)"
+        st.session_state.selected_metric = "Euclidean (L2)"
     if "preset" not in st.session_state:
         st.session_state.preset = {"lactose": 4.82, "protein": 3.18, "bf": 3.90, "solids": 12.85, "scc": 110000}
 
@@ -146,13 +146,13 @@ def render_dashboard():
 
         selected_metric = st.selectbox(
             "Metrik Jarak (Distance Metric)",
-            options=["Manhattan (L1)", "Euclidean (L2)", "Minkowski (p=3)"],
+            options=["Euclidean (L2)", "Manhattan (L1)", "Minkowski (p=3)"],
             key="selected_metric"
         )
 
         if st.button(f"🔄 Reset ke Terbaik (k={optimal_k})", use_container_width=True):
             st.session_state.selected_k = optimal_k
-            st.session_state.selected_metric = "Manhattan (L1)"
+            st.session_state.selected_metric = "Euclidean (L2)"
             st.rerun()
 
         st.divider()
