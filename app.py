@@ -262,6 +262,39 @@ def render_dashboard():
                 fig_prob.update_layout(height=180, showlegend=False, margin=dict(l=10, r=10, t=10, b=10), xaxis_title=None, yaxis_title=None)
                 st.plotly_chart(fig_prob, use_container_width=True)
 
+        # Visualisasi Sebaran Tetangga Terdekat (KNN Scatter Plot)
+        st.divider()
+        st.markdown(f"#### 🔍 Visualisasi Sebaran Tetangga Terdekat (k = {selected_k})")
+        st.caption("Menampilkan posisi sampel uji kamu (★ biru) dibandingkan seluruh data latih berdasarkan 2 parameter utama: Laktosa (%) vs SCC (sel/mL).")
+
+        distances, indices = model.kneighbors(sampel_scaled)
+        neighbor_idx = indices[0]
+
+        X_train_orig = pd.DataFrame(scaler.inverse_transform(X_train_scaled), columns=feature_cols)
+        X_train_orig["Status"] = y_train.map({0: "Not Oxidized", 1: "Oxidized"}).values
+        X_train_orig["Tipe"] = "Data Latih"
+        X_train_orig.loc[neighbor_idx, "Tipe"] = f"{selected_k} Tetangga Terdekat"
+
+        fig_knn = px.scatter(
+            X_train_orig,
+            x="lactose",
+            y="scc",
+            color="Status",
+            symbol="Tipe",
+            color_discrete_map={"Not Oxidized": "#10b981", "Oxidized": "#ef4444"},
+            opacity=0.65,
+            labels={"lactose": "Kadar Laktosa (%)", "scc": "SCC (sel/mL)"}
+        )
+
+        fig_knn.add_scatter(
+            x=[lactose], y=[scc],
+            mode="markers",
+            marker=dict(size=16, color="#2563eb", symbol="star", line=dict(width=2, color="white")),
+            name="Sampel Uji Kamu"
+        )
+        fig_knn.update_layout(height=420, margin=dict(l=10, r=10, t=20, b=10))
+        st.plotly_chart(fig_knn, use_container_width=True)
+
     with tab_eval:
         col_cm, col_rep = st.columns([1, 1.15], gap="large")
         target_names = ["Not Oxidized", "Oxidized"]
@@ -282,7 +315,7 @@ def render_dashboard():
             report_dict = classification_report(y_test, y_pred, target_names=target_names, output_dict=True)
             rep_df = pd.DataFrame(report_dict).transpose().round(3)
             st.dataframe(rep_df, use_container_width=True, height=210)
-            st.info(f"💡 **Info:** Geser slider **k** di sidebar kiri (`k=3`, `k=5`, `k=9`, dll.) untuk melihat perubahan akurasi pada tabel ini.")
+            st.info("💡 **Info:** Geser slider **k** di sidebar kiri (`k=3`, `k=5`, `k=9`, dll.) untuk melihat perubahan akurasi pada tabel ini.")
 
     with tab_data:
         col_d1, col_d2 = st.columns([1.4, 1], gap="large")
