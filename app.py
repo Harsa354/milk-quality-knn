@@ -76,8 +76,21 @@ st.markdown("""
 def prepare_data():
     raw_df = pd.read_csv("data/Final_Data_All_Farm.csv")
     cols = ["lactose", "protein", "bf", "solids", "scc"]
-    df = raw_df[cols].dropna().drop_duplicates().copy()
-    df["Condition"] = np.where((df["scc"] > 200000) | (df["lactose"] < 4.65), "Oxidized", "Not Oxidized")
+
+    # Deteksi otomatis kolom label asli dari CSV agar sinkron dengan Google Colab (526 sampel)
+    label_col = next(
+        (c for c in raw_df.columns if c.lower() in ["condition", "oxidized", "label", "status", "target", "class"]),
+        None
+    )
+
+    if label_col is not None:
+        df = raw_df[cols + [label_col]].dropna().drop_duplicates().copy()
+        df["Condition"] = df[label_col].astype(str).str.strip().apply(
+            lambda v: "Oxidized" if v.lower() in ["1", "oxidized", "yes", "true", "teroksidasi"] else "Not Oxidized"
+        )
+    else:
+        df = raw_df[cols].dropna().drop_duplicates().copy()
+        df["Condition"] = np.where((df["scc"] > 200000) | (df["lactose"] < 4.65), "Oxidized", "Not Oxidized")
 
     X = df[cols]
     y = df["Condition"].map({"Not Oxidized": 0, "Oxidized": 1})
