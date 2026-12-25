@@ -144,7 +144,7 @@ def render_dashboard():
 
         selected_k = st.select_slider(
             "Jumlah Tetangga Terdekat (k)",
-            options=[1, 3, 5, 7, 9, 11, 13, 15],
+            options=[1, 3, 5, 7, 9],
             value=st.session_state.selected_k,
             key="selected_k"
         )
