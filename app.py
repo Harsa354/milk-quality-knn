@@ -97,7 +97,7 @@ def prepare_data():
 
     best_k, best_cv = 5, 0.0
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    for k in [3, 5, 7, 9, 11]:
+    for k in [1, 3, 5, 7, 9]:
         knn_temp = KNeighborsClassifier(n_neighbors=k, metric="euclidean")
         score = cross_val_score(knn_temp, X_train_scaled, y_train, cv=cv, scoring="accuracy").mean()
         if score > best_cv:
@@ -106,17 +106,9 @@ def prepare_data():
 
     return df, cols, scaler, X_train_scaled, X_test_scaled, y_train, y_test, best_k
 
-def train_custom_knn(X_train_scaled, X_test_scaled, y_train, y_test, k_val, metric_name):
-    metric_map = {
-        "Euclidean (L2)": "euclidean",
-        "Manhattan (L1)": "manhattan",
-        "Minkowski (p=3)": "minkowski"
-    }
-    metric_param = metric_map[metric_name]
-    p_val = 3 if metric_name == "Minkowski (p=3)" else 2
-
+def train_custom_knn(X_train_scaled, X_test_scaled, y_train, y_test, k_val):
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    model = KNeighborsClassifier(n_neighbors=k_val, metric=metric_param, p=p_val)
+    model = KNeighborsClassifier(n_neighbors=k_val, metric="euclidean")
     cv_acc = cross_val_score(model, X_train_scaled, y_train, cv=cv, scoring="accuracy").mean()
 
     model.fit(X_train_scaled, y_train)
@@ -126,11 +118,10 @@ def train_custom_knn(X_train_scaled, X_test_scaled, y_train, y_test, k_val, metr
 
 def render_dashboard():
     df, feature_cols, scaler, X_train_scaled, X_test_scaled, y_train, y_test, optimal_k = prepare_data()
+    selected_metric = "Euclidean (L2)"
 
     if "selected_k" not in st.session_state:
         st.session_state.selected_k = optimal_k
-    if "selected_metric" not in st.session_state:
-        st.session_state.selected_metric = "Euclidean (L2)"
     if "preset" not in st.session_state:
         st.session_state.preset = {"lactose": 4.82, "protein": 3.18, "bf": 3.90, "solids": 12.85, "scc": 110000}
 
@@ -140,7 +131,7 @@ def render_dashboard():
         st.divider()
 
         st.markdown("### ⚙️ Pengaturan Model KNN")
-        st.caption("Ubah nilai k atau metrik jarak untuk melihat perubahan akurasi:")
+        st.caption("Ubah nilai k untuk melihat perubahan akurasi:")
 
         selected_k = st.select_slider(
             "Jumlah Tetangga Terdekat (k)",
@@ -149,15 +140,10 @@ def render_dashboard():
             key="selected_k"
         )
 
-        selected_metric = st.selectbox(
-            "Metrik Jarak (Distance Metric)",
-            options=["Euclidean (L2)", "Manhattan (L1)", "Minkowski (p=3)"],
-            key="selected_metric"
-        )
+        st.info("📏 **Metrik Jarak:** Euclidean (L2)")
 
         if st.button(f"🔄 Reset ke Terbaik (k={optimal_k})", use_container_width=True):
             st.session_state.selected_k = optimal_k
-            st.session_state.selected_metric = "Euclidean (L2)"
             st.rerun()
 
         st.divider()
@@ -171,7 +157,7 @@ def render_dashboard():
         st.link_button("🔗 Repositori GitHub", "https://github.com/Harsa354/milk-quality-knn", use_container_width=True)
 
     model, cv_acc, test_acc, y_pred = train_custom_knn(
-        X_train_scaled, X_test_scaled, y_train, y_test, selected_k, selected_metric
+        X_train_scaled, X_test_scaled, y_train, y_test, selected_k
     )
 
     st.markdown(f"""
@@ -185,7 +171,7 @@ def render_dashboard():
     st.markdown("""
     <div class="guide-box">
         <b>📖 Cara Menggunakan Aplikasi Ini (3 Langkah Mudah):</b><br>
-        1. <b>Atur Model (Opsional):</b> Geser nilai <b>k (3, 5, 7, 9, dst.)</b> atau ganti metrik jarak di panel sebelah kiri.<br>
+        1. <b>Atur Model (Opsional):</b> Geser nilai <b>k (1, 3, 5, 7, 9)</b> di panel sebelah kiri.<br>
         2. <b>Masukkan Data Susu:</b> Klik tombol contoh cepat (<b>Hijau/Merah</b>) atau ketik langsung 5 parameter uji susu di bawah.<br>
         3. <b>Lihat Hasil:</b> Hasil status oksidasi beserta persentase keyakinan tetangga KNN langsung muncul di sebelah kanan.
     </div>
@@ -331,7 +317,7 @@ def render_dashboard():
             report_dict = classification_report(y_test, y_pred, target_names=target_names, output_dict=True)
             rep_df = pd.DataFrame(report_dict).transpose().round(3)
             st.dataframe(rep_df, use_container_width=True, height=210)
-            st.info("💡 **Info:** Geser slider **k** di sidebar kiri (`k=3`, `k=5`, `k=9`, dll.) untuk melihat perubahan akurasi pada tabel ini.")
+            st.info("💡 **Info:** Geser slider **k** di sidebar kiri (`k=1`, `k=3`, `k=5`, `k=7`, `k=9`) untuk melihat perubahan akurasi pada tabel ini.")
 
     with tab_data:
         col_d1, col_d2 = st.columns([1.4, 1], gap="large")
