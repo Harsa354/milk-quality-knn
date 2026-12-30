@@ -5,6 +5,7 @@ import plotly.express as px
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
 from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 st.set_page_config(
@@ -99,17 +100,17 @@ def prepare_data():
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     for k in [1, 3, 5, 7, 9]:
         knn_temp = KNeighborsClassifier(n_neighbors=k, metric="euclidean")
-        score = cross_val_score(knn_temp, X_train_scaled, y_train, cv=cv, scoring="accuracy").mean()
+        score = cross_val_score(make_pipeline(StandardScaler(), knn_temp), X_train, y_train, cv=cv, scoring="accuracy").mean()
         if score > best_cv:
             best_cv = score
             best_k = k
 
-    return df, cols, scaler, X_train_scaled, X_test_scaled, y_train, y_test, best_k
+    return df, cols, scaler, X_train, X_train_scaled, X_test_scaled, y_train, y_test, best_k
 
-def train_custom_knn(X_train_scaled, X_test_scaled, y_train, y_test, k_val):
+def train_custom_knn(X_train, X_train_scaled, X_test_scaled, y_train, y_test, k_val):
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     model = KNeighborsClassifier(n_neighbors=k_val, metric="euclidean")
-    cv_acc = cross_val_score(model, X_train_scaled, y_train, cv=cv, scoring="accuracy").mean()
+    cv_acc = cross_val_score(make_pipeline(StandardScaler(), model), X_train, y_train, cv=cv, scoring="accuracy").mean()
 
     model.fit(X_train_scaled, y_train)
     y_pred = model.predict(X_test_scaled)
@@ -117,7 +118,7 @@ def train_custom_knn(X_train_scaled, X_test_scaled, y_train, y_test, k_val):
     return model, cv_acc, test_acc, y_pred
 
 def render_dashboard():
-    df, feature_cols, scaler, X_train_scaled, X_test_scaled, y_train, y_test, optimal_k = prepare_data()
+    df, feature_cols, scaler, X_train, X_train_scaled, X_test_scaled, y_train, y_test, optimal_k = prepare_data()
     selected_metric = "Euclidean (L2)"
 
     if "selected_k" not in st.session_state:
@@ -136,15 +137,15 @@ def render_dashboard():
         selected_k = st.select_slider(
             "Jumlah Tetangga Terdekat (k)",
             options=[1, 3, 5, 7, 9],
-            value=st.session_state.selected_k,
             key="selected_k"
         )
 
         st.info("📏 **Metrik Jarak:** Euclidean (L2)")
 
-        if st.button(f"🔄 Reset ke Terbaik (k={optimal_k})", use_container_width=True):
+        def reset_k():
             st.session_state.selected_k = optimal_k
-            st.rerun()
+
+        st.button(f"🔄 Reset ke Terbaik (k={optimal_k})", on_click=reset_k, use_container_width=True)
 
         st.divider()
         st.markdown("**Tim Pengembang**")
@@ -157,7 +158,7 @@ def render_dashboard():
         st.link_button("🔗 Repositori GitHub", "https://github.com/Harsa354/milk-quality-knn", use_container_width=True)
 
     model, cv_acc, test_acc, y_pred = train_custom_knn(
-        X_train_scaled, X_test_scaled, y_train, y_test, selected_k
+        X_train, X_train_scaled, X_test_scaled, y_train, y_test, selected_k
     )
 
     st.markdown(f"""
@@ -206,7 +207,7 @@ def render_dashboard():
                 st.session_state.preset = {"lactose": 4.82, "protein": 3.18, "bf": 3.90, "solids": 12.85, "scc": 110000}
                 st.rerun()
             if p2.button("🔴 Isi Contoh: Oxidized (Teroksidasi)", use_container_width=True):
-                st.session_state.preset = {"lactose": 4.52, "protein": 3.05, "bf": 4.10, "solids": 12.40, "scc": 310000}
+                st.session_state.preset = {"lactose": 4.27, "protein": 3.41, "bf": 4.24, "solids": 13.02, "scc": 554000}
                 st.rerun()
 
             st.write("")
@@ -234,7 +235,7 @@ def render_dashboard():
             if prediksi == 0:
                 st.markdown(f'<div class="result-card result-normal"><div class="result-title">✅ NOT OXIDIZED (Tidak Teroksidasi)</div><p class="result-desc">Susu mentah dalam kondisi baik & stabil. Berdasarkan <b>{selected_k} tetangga terdekat</b>, keyakinan model sebesar <b>{proba[0]*100:.1f}%</b>.</p></div>', unsafe_allow_html=True)
             else:
-                st.markdown(f'<div class="result-card result-oxidized"><div class="result-title">⚠️ OXIDIZED (Teroksidasi)</div><p class="result-desc">Susu mentah terindikasi mengalami oksidasi/degradasi (SCC tinggi atau laktosa rendah). Keyakinan dari <b>{selected_k} tetangga terdekat</b>: <b>{proba[1]*100:.1f}%</b>.</p></div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="result-card result-oxidized"><div class="result-title">⚠️ OXIDIZED (Teroksidasi)</div><p class="result-desc">Susu mentah terindikasi mengalami oksidasi/degradasi. Keyakinan dari <b>{selected_k} tetangga terdekat</b>: <b>{proba[1]*100:.1f}%</b>.</p></div>', unsafe_allow_html=True)
 
             st.write("")
             with st.container(border=True):
