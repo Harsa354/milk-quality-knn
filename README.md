@@ -1,4 +1,4 @@
-# 🥛 MilkGrade — Sistem Klasifikasi Kondisi Oksidasi Susu Mentah (KNN)
+# 🥛 MilkCheck — Sistem Klasifikasi Kondisi Oksidasi Susu Mentah (KNN)
 
 Aplikasi web interaktif berbasis **Streamlit** dan **K-Nearest Neighbors (KNN)** untuk mengklasifikasikan kondisi oksidasi susu mentah ke dalam dua kategori (**Not Oxidized** dan **Oxidized**) berdasarkan lima parameter kimia dan sel somatik susu.
 
@@ -13,7 +13,7 @@ Aplikasi web interaktif berbasis **Streamlit** dan **K-Nearest Neighbors (KNN)**
 ---
 
 ## 📊 Dataset & Parameter Uji
-Dataset menggunakan **NYS Raw Milk Quality** (`Final_Data_All_Farm.csv`) dari Hugging Face (`food-ai-nexus/raw-milk-quality-nys-farms`) yang telah dibersihkan dari nilai kosong (*missing values*) dan duplikat.
+Dataset menggunakan **NYS Raw Milk Quality** (`Final_Data_All_Farm.csv`) dari Hugging Face (`food-ai-nexus/raw-milk-quality-nys-farms`) dengan jumlah awal 569 data. Setelah dilakukan penghapusan 43 baris yang memiliki nilai kosong (*missing values*), diperoleh 526 data yang digunakan dalam pemodelan.
 
 | Parameter | Nama Kolom | Satuan | Keterangan |
 | :--- | :--- | :--- | :--- |
@@ -23,17 +23,17 @@ Dataset menggunakan **NYS Raw Milk Quality** (`Final_Data_All_Farm.csv`) dari Hu
 | **Total Padatan** | `solids` | `%` | Akumulasi padatan total (*total solids*) dalam susu |
 | **Sel Somatik** | `scc` | `sel/mL` | *Somatic Cell Count* sebagai indikator kesehatan ambing & risiko oksidasi |
 
-### Kategori Target (`Condition`)
-* **`Not Oxidized` (Tidak Teroksidasi):** Komposisi laktosa, protein, lemak, padatan, dan sel somatik berada pada kondisi normal dan stabil.
-* **`Oxidized` (Teroksidasi):** Susu mentah terindikasi mengalami degradasi/oksidasi akibat tingginya jumlah sel somatik (`scc > 200.000 sel/mL`) atau penurunan kadar laktosa (`lactose < 4,65%`).
+### Kategori Target (`Attributes`)
+* **`Not Oxidized` (Tidak Teroksidasi):** Kategori kondisi susu berdasarkan label pada dataset.
+* **`Oxidized` (Teroksidasi):** Kategori kondisi susu berdasarkan label pada dataset.
 
 ---
 
 ## ⚙️ Metodologi Pemodelan
-1. **Data Cleaning:** Seleksi 5 fitur utama, penghapusan *missing values*, dan deduplikasi sampel.
+1. **Data Cleaning:** Seleksi 5 fitur utama dan penghapusan *missing values*.
 2. **Data Splitting:** Pembagian dataset secara *stratified* dengan rasio **80% data latih** dan **20% data uji**.
 3. **Feature Scaling:** Normalisasi fitur menggunakan `StandardScaler` agar rentang nilai `scc` (puluhan hingga ratusan ribu) seimbang dengan fitur persentase (`lactose`, `protein`, `bf`, `solids`).
-4. **Hyperparameter Tuning:** Evaluasi nilai $k$ ganjil (`3, 5, 7, 9`) menggunakan **5-Fold Stratified Cross-Validation** dengan metrik jarak **Manhattan ($L_1$)**.
+4. **Hyperparameter Tuning:** Evaluasi nilai $k$ ganjil (`1, 3, 5, 7, 9`) menggunakan **5-Fold Stratified Cross-Validation** dengan metrik jarak **Euclidean**.
 
 ---
 
@@ -41,5 +41,6 @@ Dataset menggunakan **NYS Raw Milk Quality** (`Final_Data_All_Farm.csv`) dari Hu
 
 1. **Clone repositori ini:**
    ```bash
-   git clone [https://github.com/Harsa354/milk-quality-knn.git](https://github.com/Harsa354/milk-quality-knn.git)
+   git clone https://github.com/Harsa354/milk-quality-knn.git
    cd milk-quality-knn
+   ```
