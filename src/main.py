@@ -3,6 +3,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
 from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 # 1. Load & Bersihkan Data (Sesuai Google Colab: 526 sampel)
@@ -33,7 +34,7 @@ best_k, best_cv = 5, 0.0
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 for k in [1, 3, 5, 7, 9]:
     knn_temp = KNeighborsClassifier(n_neighbors=k, metric="euclidean")
-    score = cross_val_score(knn_temp, X_train_scaled, y_train, cv=cv, scoring="accuracy").mean()
+    score = cross_val_score(make_pipeline(StandardScaler(), knn_temp), X_train, y_train, cv=cv, scoring="accuracy").mean()
     print(f"k = {k} | CV Accuracy (Euclidean): {score * 100:.2f}%")
     if score > best_cv:
         best_cv = score
